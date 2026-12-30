@@ -1,0 +1,121 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FDP অ্যাডমিন</title><meta name="robots" content="noindex">
+<meta name="theme-color" content="#D41468">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#D41468;--bg:#FFF5F8;--card:#fff;--ink:#24131D;--line:#EBD5DE}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Hind Siliguri',system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--p);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:1.3rem}main{max-width:640px;margin:auto;padding:14px}
+button,input,select,textarea{font:inherit}
+button{border:2px solid var(--p);background:var(--p);color:#fff;border-radius:10px;padding:6px 12px;font-weight:600;cursor:pointer}
+button.o{background:transparent;color:var(--ink);border-color:var(--line)}button.r{background:transparent;color:#b00020;border-color:#e8b4bc}
+input,select,textarea{width:100%;padding:10px;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+label{display:block;margin-top:10px;font-weight:600;font-size:.92rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+nav{display:flex;gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}nav button{flex:1;background:transparent;color:var(--ink);border-color:var(--line)}nav button.on{background:var(--p);color:#fff;border-color:var(--p)}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row img{width:56px;height:56px;border-radius:10px;object-fit:cover}.row .g{flex:1;min-width:0}.row .b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:.8rem;padding:1px 8px;border-radius:99px;background:#fde3ee;color:var(--p)}.off{opacity:.55}
+.wide{width:100%;margin-top:12px}.m{min-height:1.4em;color:#555;margin:6px 0 0}
+</style></head><body>
+<header><h1>FDP অ্যাডমিন</h1><button class="o" id="out" hidden style="color:#fff;border-color:#fff">লগআউট</button></header>
+<main>
+<div class="box" id="login"><b>অ্যাডমিন লগইন</b>
+<label>ইমেইল<input id="em" type="email" autocomplete="username"></label>
+<label>পাসওয়ার্ড<input id="pw" type="password" autocomplete="current-password"></label>
+<button class="wide" id="lg">লগইন</button><p class="m" id="lm" role="status"></p></div>
+<div id="panel" hidden>
+<nav><button data-t="set" class="on">সেটিংস</button><button data-t="cat">ক্যাটাগরি</button><button data-t="food">খাবার</button></nav>
+<div class="box" id="seedbox" hidden><b>প্রথমবার সেটআপ</b><p class="m">আপনার পুরনো ৫টি খাবার ও ৭টি ক্যাটাগরি এক চাপে নতুন তালিকায় আনা যাবে।</p><button class="wide" id="seed">পুরনো মেনু নতুন তালিকায় আনুন</button><p class="m" id="sm" role="status"></p></div>
+
+<section id="t-set"><div class="box"><b>রেস্টুরেন্টের সেটিংস</b>
+<label>রেস্টুরেন্টের নাম<input id="s-name"></label>
+<label>যোগাযোগের নম্বর<input id="s-phone" type="tel"></label>
+<label>ডেলিভারি এলাকা<input id="s-area"></label>
+<label>ডেলিভারি চার্জ (টাকা)<input id="s-del" type="number" min="0"></label>
+<label>অগ্রিম পেমেন্টের শতাংশ (১–১০০)<input id="s-pct" type="number" min="1" max="100"></label>
+<label>বিকাশ নম্বর<input id="s-bk" type="tel"></label>
+<label>নগদ নম্বর<input id="s-ng" type="tel"></label>
+<button class="wide" id="s-save">সেটিংস সেভ করুন</button><p class="m" id="s-m" role="status"></p></div></section>
+
+<section id="t-cat" hidden><div class="box"><b>নতুন ক্যাটাগরি</b>
+<label>নাম<input id="c-name"></label><label>ছবি (ঐচ্ছিক)<input id="c-img" type="file" accept="image/*"></label>
+<button class="wide" id="c-add">ক্যাটাগরি যোগ করুন</button><p class="m" id="c-m" role="status"></p></div>
+<div class="box" id="c-list"></div></section>
+
+<section id="t-food" hidden><div class="box"><b id="f-h">নতুন খাবার</b>
+<label>নাম<input id="f-name"></label>
+<label>দাম (টাকা)<input id="f-price" type="number" min="1"></label>
+<label>বিবরণ<textarea id="f-desc" rows="2"></textarea></label>
+<label>ক্যাটাগরি<select id="f-cat"></select></label>
+<label>ছবি<input id="f-img" type="file" accept="image/*"></label>
+<label style="display:flex;gap:8px;align-items:center"><input id="f-on" type="checkbox" checked style="width:auto;margin:0"> পাওয়া যাচ্ছে</label>
+<button class="wide" id="f-save">খাবার যোগ করুন</button><button class="o wide" id="f-cancel" hidden>এডিট বাতিল</button><p class="m" id="f-m" role="status"></p></div>
+<div class="box" id="f-list"></div></section>
+</div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBEaimScZ-r1vHZiUyIlZrYx5Me20xlh6c",authDomain:"fdp-abdulmalek.firebaseapp.com",projectId:"fdp-abdulmalek",appId:"1:423612150599:web:1308068a42bf42f226d262"});
+const auth=firebase.auth(),db=firebase.firestore(),$=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let C=[],F=[],edit=null,subs=[],setLoaded=false;
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const say=(id,t)=>$(id).textContent=t, bad=id=>e=>say(id,'সেভ হয়নি। ইন্টারনেট ও অ্যাডমিন লগইন দেখুন।');
+async function shrink(f){const b=await createImageBitmap(f),c=document.createElement('canvas'),s=Math.min(b.width,b.height);c.width=c.height=360;c.getContext('2d').drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,360,360);return c.toDataURL('image/jpeg',.7)}
+const catName=id=>(C.find(c=>c.id===id)||{name:'অন্যান্য'}).name;
+
+auth.onAuthStateChanged(u=>{
+ subs.forEach(s=>s());subs=[];setLoaded=false;
+ const ok=u&&!u.isAnonymous;
+ $('login').hidden=!!ok;$('panel').hidden=!ok;$('out').hidden=!ok;
+ if(!ok)return;
+ subs.push(db.doc('settings/main').onSnapshot(s=>{if(setLoaded)return;setLoaded=true;const d=s.data()||{};
+  $('s-name').value=d.name||'';$('s-phone').value=d.phone||'';$('s-area').value=d.area||'';$('s-del').value=d.deliveryCharge??'';$('s-pct').value=d.advancePct??'';$('s-bk').value=d.bkash||'';$('s-ng').value=d.nagad||''},()=>{}));
+ subs.push(db.collection('categories').onSnapshot(s=>{C=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.order||0)-(b.order||0));drawC();drawF();seedBox()},()=>{}));
+ subs.push(db.collection('foods').onSnapshot(s=>{F=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name),'bn'));drawF();seedBox()},()=>{}));
+});
+$('lg').onclick=()=>auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).then(()=>{$('pw').value='';say('lm','')}).catch(()=>say('lm','ইমেইল বা পাসওয়ার্ড ঠিক নেই, অথবা সংযোগ হয়নি।'));
+$('out').onclick=()=>auth.signOut();
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['set','cat','food'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t)});
+
+$('s-save').onclick=()=>{const del=+$('s-del').value,pct=+$('s-pct').value;
+ if(!(del>=0)||$('s-del').value===''||!(pct>=1&&pct<=100))return say('s-m','ডেলিভারি চার্জ ও ১–১০০ এর মধ্যে শতাংশ দিন।');
+ db.doc('settings/main').set({name:$('s-name').value.trim(),phone:$('s-phone').value.trim(),area:$('s-area').value.trim(),deliveryCharge:del,advancePct:pct,bkash:$('s-bk').value.trim(),nagad:$('s-ng').value.trim()},{merge:true}).then(()=>say('s-m','সেটিংস সেভ হয়েছে।')).catch(bad('s-m'))};
+
+function drawC(){$('c-list').innerHTML=C.length?C.map((c,i)=>`<div class="row ${c.active===false?'off':''}">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<div class="g"><b>${esc(c.name)}</b> ${c.active===false?'<span class="tag">বন্ধ</span>':''}</div><div class="b"><button class="o" data-cu="${c.id}" ${i?'':'disabled'} aria-label="উপরে">↑</button><button class="o" data-cd="${c.id}" ${i<C.length-1?'':'disabled'} aria-label="নিচে">↓</button><button class="o" data-ce="${c.id}">নাম বদল</button><button class="o" data-ct="${c.id}">${c.active===false?'চালু':'বন্ধ'}</button><button class="r" data-cx="${c.id}">মুছুন</button></div></div>`).join(''):'<p class="m">এখনো কোনো ক্যাটাগরি নেই।</p>';
+ $('f-cat').innerHTML=C.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')+'<option value="">অন্যান্য</option>'}
+$('c-add').onclick=async()=>{const n=$('c-name').value.trim();if(!n)return say('c-m','নাম লিখুন।');
+ try{const f=$('c-img').files[0];const img=f?await shrink(f):'';await db.collection('categories').add({name:n,img,active:true,order:C.reduce((m,c)=>Math.max(m,c.order||0),0)+1});$('c-name').value=$('c-img').value='';say('c-m','ক্যাটাগরি যোগ হয়েছে।')}catch(e){say('c-m','যোগ করা যায়নি। আবার চেষ্টা করুন।')}};
+
+function drawF(){$('f-list').innerHTML=F.length?F.map(f=>`<div class="row ${f.available===false?'off':''}">${f.img?`<img src="${esc(f.img)}" alt="">`:''}<div class="g"><b>${esc(f.name)}</b> <span class="tag">${esc(catName(f.cat))}</span><br>৳${bn(+f.price)} ${f.available===false?'<span class="tag">বন্ধ</span>':''}</div><div class="b"><button class="o" data-fe="${f.id}">এডিট</button><button class="o" data-ft="${f.id}">${f.available===false?'চালু':'বন্ধ'}</button><button class="r" data-fx="${f.id}">মুছুন</button></div></div>`).join(''):'<p class="m">এখনো কোনো খাবার নেই।</p>'}
+function resetF(){edit=null;['f-name','f-price','f-desc','f-img'].forEach(i=>$(i).value='');$('f-on').checked=true;$('f-h').textContent='নতুন খাবার';$('f-save').textContent='খাবার যোগ করুন';$('f-cancel').hidden=true}
+$('f-cancel').onclick=resetF;
+$('f-save').onclick=async()=>{const n=$('f-name').value.trim(),p=+$('f-price').value;if(!n||!(p>0))return say('f-m','নাম ও দাম লিখুন।');
+ try{const d={name:n,price:p,desc:$('f-desc').value.trim(),cat:$('f-cat').value,available:$('f-on').checked},f=$('f-img').files[0];if(f)d.img=await shrink(f);
+  if(edit)await db.collection('foods').doc(edit).update(d);else{d.img=d.img||'';d.at=firebase.firestore.FieldValue.serverTimestamp();await db.collection('foods').add(d)}
+  resetF();say('f-m','সেভ হয়েছে।')}catch(e){say('f-m','সেভ করা যায়নি। আবার চেষ্টা করুন।')}};
+
+document.querySelector('main').addEventListener('click',async e=>{const d=e.target.dataset,col=db.collection('categories');
+ try{
+ if(d.cu||d.cd){const i=C.findIndex(c=>c.id===(d.cu||d.cd)),j=d.cu?i-1:i+1;if(j<0||j>=C.length)return;const b=db.batch();b.update(col.doc(C[i].id),{order:j+1});b.update(col.doc(C[j].id),{order:i+1});await b.commit()}
+ else if(d.ce){const c=C.find(c=>c.id===d.ce),n=prompt('নতুন নাম',c.name);if(n&&n.trim())await col.doc(c.id).update({name:n.trim()})}
+ else if(d.ct){const c=C.find(c=>c.id===d.ct);await col.doc(c.id).update({active:c.active===false})}
+ else if(d.cx){const c=C.find(c=>c.id===d.cx),k=F.filter(f=>f.cat===c.id).length;if(confirm(`"${c.name}" মুছবেন?`+(k?` এর ${bn(k)}টি খাবার "অন্যান্য"-এ দেখাবে।`:'')))await col.doc(c.id).delete()}
+ else if(d.fe){const f=F.find(f=>f.id===d.fe);edit=f.id;$('f-name').value=f.name;$('f-price').value=f.price;$('f-desc').value=f.desc||'';$('f-cat').value=f.cat||'';$('f-on').checked=f.available!==false;$('f-img').value='';$('f-h').textContent='খাবার এডিট';$('f-save').textContent='সেভ করুন';$('f-cancel').hidden=false;scrollTo({top:0,behavior:'smooth'})}
+ else if(d.ft){const f=F.find(f=>f.id===d.ft);await db.collection('foods').doc(f.id).update({available:f.available===false})}
+ else if(d.fx){const f=F.find(f=>f.id===d.fx);if(confirm(`"${f.name}" মুছবেন?`)){await db.collection('foods').doc(f.id).delete();if(edit===f.id)resetF()}}
+ }catch(err){alert('হয়নি। ইন্টারনেট ও অ্যাডমিন লগইন দেখুন।')}});
+
+function seedBox(){$('seedbox').hidden=!!(C.length||F.length)}
+$('seed').onclick=async()=>{if(C.length||F.length)return;say('sm','আনা হচ্ছে…');
+ try{const t=await(await fetch('index.html',{cache:'no-store'})).text(),m=t.match(/const BASE=(\[\[[\s\S]*?\]\]);/);if(!m)throw 0;const base=JSON.parse(m[1]);
+  const cats=['বিরিয়ানি','ভাত ও কারি','ফাস্ট ফুড','চিকেন আইটেম','কাবাব','খিচুড়ি ও তেহারি','অন্যান্য'],map={1:3,2:5,3:0,4:2,5:0},b=db.batch();
+  cats.forEach((n,i)=>b.set(db.collection('categories').doc('c'+(i+1)),{name:n,img:'',active:true,order:i+1}));
+  base.forEach(x=>b.set(db.collection('foods').doc('f'+x[0]),{name:x[1],price:x[2],img:x[3],desc:'',cat:'c'+((map[x[0]]??6)+1),available:true,at:firebase.firestore.FieldValue.serverTimestamp()}));
+  b.set(db.doc('settings/main'),{name:'FDP – Food Home Delivery in Pabna',phone:'01628294565',area:'পাবনা শহর',deliveryCharge:100,advancePct:50,bkash:'01774534324',nagad:'01628294565'},{merge:true});
+  await b.commit();setLoaded=false;say('sm','হয়ে গেছে।')}catch(e){say('sm','আনা যায়নি। আবার চেষ্টা করুন।')}};
+</script></body></html>
