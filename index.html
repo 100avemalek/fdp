@@ -45,7 +45,7 @@ nav#bn{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px sol
 <input class="t" id="n" placeholder="আপনার নাম" autocomplete="name"><input class="t" id="p" type="tel" placeholder="মোবাইল নম্বর (০১XXXXXXXXX)" autocomplete="tel"><input class="t" id="a" placeholder="পাবনা শহরের পুরো ঠিকানা" autocomplete="street-address"><textarea class="t" id="note" rows="2" placeholder="অর্ডারের নোট (ঐচ্ছিক)"></textarea></div>
 <div class="box pay"><b>অগ্রিম পেমেন্ট</b><div id="pinfo" class="mut"></div>
 <div style="margin-top:8px"><label><input type="radio" name="pm" value="বিকাশ"> বিকাশ</label><label><input type="radio" name="pm" value="নগদ"> নগদ</label></div>
-<input class="t" id="tx" placeholder="ট্রানজেকশন আইডি (TrxID)"></div>
+<input class="t" id="tx" placeholder="ট্রানজেকশন আইডি (TrxID)"><label class="mut" style="display:block;margin-top:10px;font-size:.9rem">পেমেন্টের স্ক্রিনশট (ঐচ্ছিক, দিলে দ্রুত যাচাই হয়)</label><input class="t" id="shot" type="file" accept="image/*" style="margin-top:4px"><p class="mut" style="font-size:.85rem;margin:8px 0 0">আমরা পেমেন্ট যাচাই না করা পর্যন্ত অর্ডার গ্রহণ হবে না।</p></div>
 <button class="big" id="go">অর্ডার দিন</button></div></section>
 <section id="v-ord" hidden><h2>আমার অর্ডার</h2><div id="o-list"></div></section>
 </main>
@@ -61,7 +61,11 @@ firebase.initializeApp({apiKey:"AIzaSyBEaimScZ-r1vHZiUyIlZrYx5Me20xlh6c",authDom
 const auth=firebase.auth(),db=firebase.firestore(),$=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),en=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
-const ST=['অর্ডার পাঠানো হয়েছে','গ্রহণ করা হয়েছে','রান্না হচ্ছে','রাস্তায় আছে','পৌঁছে গেছে'];
+const SL={verify:'পেমেন্ট যাচাই চলছে',pending:'পেমেন্ট ঠিক আছে, অর্ডার গ্রহণের অপেক্ষায়',accepted:'অর্ডার গ্রহণ করা হয়েছে',cooking:'রান্না হচ্ছে',ready:'ডেলিভারির জন্য প্রস্তুত',out:'ডেলিভারিতে আছে',delivered:'পৌঁছে গেছে',payrej:'পেমেন্ট যাচাই করা যায়নি, ফোনে যোগাযোগ করুন',rejected:'অর্ডারটি গ্রহণ করা হয়নি',cancelled:'অর্ডারটি বাতিল হয়েছে'},SI={verify:0,pending:0,accepted:1,cooking:2,ready:3,out:4,delivered:5},LEG=['verify','accepted','cooking','out','delivered'];
+const stOf=o=>o.st||(o.s<0?'cancelled':LEG[o.s]||'verify'),payOf=o=>o.pay||(stOf(o)==='verify'?'pending':stOf(o)==='payrej'?'rejected':'verified');
+const prevSt={};let first=true;
+function notify(){O.forEach(o=>{const s=stOf(o);if(!first&&prevSt[o.id]!==undefined&&prevSt[o.id]!==s)toast(`অর্ডার #${o.id.slice(0,5)}: ${SL[s]||s}`);prevSt[o.id]=s});first=false}
+async function shrinkShot(f){const b=await createImageBitmap(f),k=Math.min(1,900/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);let q=.7,u=c.toDataURL('image/jpeg',q);while(u.length>450000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q)}return u}
 let F=[],C=[],SET=null,O=[],cart={},cat='all',qs='',uid=null,unsubO=null,loaded=false;
 try{cart=JSON.parse(localStorage.getItem('fdpcart'))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem('fdpcart',JSON.stringify(cart))}catch(e){}};
@@ -85,7 +89,7 @@ function drawCart(){const t=totals();
  $('c-more').hidden=!t.it.length;if(!t.it.length)return;
  $('c-sum').innerHTML=SET?`<div class="row"><span>খাবারের দাম</span><b>৳${bn(t.sub)}</b></div><div class="row"><span>ডেলিভারি চার্জ</span><b>৳${bn(t.del)}</b></div><div class="row"><span>সর্বমোট</span><b>৳${bn(t.total)}</b></div><div class="row" style="color:var(--p)"><span>এখন অগ্রিম (${bn(+SET.advancePct||50)}%)</span><b>৳${bn(t.adv)}</b></div><div class="row"><span>ডেলিভারির সময় বাকি</span><b>৳${bn(t.rem)}</b></div>`:'<p class="mut">সেটিংস লোড হচ্ছে…</p>';
  $('pinfo').innerHTML=SET?`নিচের যেকোনো নম্বরে <b>৳${bn(t.adv)}</b> Send Money করুন:<br>বিকাশ: <b>${esc(SET.bkash)}</b> <button class="o" data-copy="${esc(SET.bkash)}" style="padding:2px 10px">কপি</button><br>নগদ: <b>${esc(SET.nagad)}</b> <button class="o" data-copy="${esc(SET.nagad)}" style="padding:2px 10px">কপি</button>`:'';}
-function drawOrders(){$('o-list').innerHTML=O.length?O.map(o=>`<div class="box"><b>অর্ডার #${esc(o.id.slice(0,5))}</b> <span class="mut">${o.at&&o.at.toDate?esc(o.at.toDate().toLocaleString('bn-BD')):''}</span><br>${esc(o.items)}<br>মোট ৳${bn(+o.t)} • অগ্রিম ৳${bn(+o.adv)} • ডেলিভারিতে ৳${bn(o.t-o.adv)}<div class="road"><i style="left:${Math.max(o.s,0)*25}%">🛵</i></div><b>${o.s<0?'অর্ডারটি বাতিল হয়েছে':ST[o.s]}</b></div>`).join(''):'<div class="empty">এখনো কোনো অর্ডার নেই।</div>'}
+function drawOrders(){$('o-list').innerHTML=O.length?O.map(o=>{const st=stOf(o),py=payOf(o),bad=['rejected','cancelled','payrej'].includes(st);return `<div class="box"><b>অর্ডার #${esc(o.id.slice(0,5))}</b> <span class="mut">${o.at&&o.at.toDate?esc(o.at.toDate().toLocaleString('bn-BD')):''}</span><br>${esc(o.items)}<br>মোট ৳${bn(+o.t)} • অগ্রিম ৳${bn(+o.adv)} • ডেলিভারিতে ৳${bn(o.t-o.adv)}<br><span class="mut">পেমেন্ট: ${py==='verified'?'যাচাই হয়েছে ✅':py==='rejected'?'যাচাই হয়নি ❌':'যাচাইয়ের অপেক্ষায় ⏳'}</span>${bad?'':`<div class="road"><i style="left:${(SI[st]||0)*20}%">🛵</i></div>`}<br><b${bad?' style="color:#b00020"':''}>${esc(SL[st]||st)}</b></div>`}).join(''):'<div class="empty">এখনো কোনো অর্ডার নেই।</div>'}
 function view(v){['home','cart','ord'].forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#bn button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='cart')drawCart();scrollTo(0,0)}
 function setQ(id,n){if(n<=0)delete cart[id];else cart[id]=n;save();upd(id);badge();if(!$('v-cart').hidden)drawCart()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -97,14 +101,15 @@ db.collection('foods').onSnapshot(s=>{F=s.docs.map(d=>({...d.data(),id:d.id})).s
 db.collection('categories').onSnapshot(s=>{C=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.order||0)-(b.order||0));drawHome()},()=>{});
 db.doc('settings/main').onSnapshot(s=>{SET=s.exists?s.data():null;drawHome();if(!$('v-cart').hidden)drawCart()},()=>{});
 auth.onAuthStateChanged(u=>{if(unsubO)unsubO();unsubO=null;if(!u){uid=null;auth.signInAnonymously().catch(()=>toast('সংযোগ হয়নি।'));return}
- uid=u.uid;unsubO=db.collection('orders').where('uid','==',uid).onSnapshot(s=>{O=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.at?b.at.seconds:9e9)-(a.at?a.at.seconds:9e9));drawOrders()},()=>{})});
+ uid=u.uid;unsubO=db.collection('orders').where('uid','==',uid).onSnapshot(s=>{O=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.at?b.at.seconds:9e9)-(a.at?a.at.seconds:9e9));notify();drawOrders()},()=>{})});
 $('go').onclick=async()=>{const t=totals(),n=$('n').value.trim(),p=en($('p').value.trim()),a=$('a').value.trim(),pm=document.querySelector('[name=pm]:checked'),tx=$('tx').value.trim().toUpperCase();
  if(!SET)return toast('সেটিংস লোড হয়নি, একটু পরে চেষ্টা করুন।');if(!t.it.length)return toast('কার্ট খালি।');
  if(!n||!a)return toast('নাম ও ঠিকানা লিখুন।');if(!/^01\d{9}$/.test(p))return toast('সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।');
  if(!pm||tx.length<6)return toast('অগ্রিম টাকা পাঠিয়ে বিকাশ/নগদ বাছাই করুন ও TrxID লিখুন।');if(!uid)return toast('সংযোগ হচ্ছে, আবার চাপুন।');
+ let shot='';const sf=$('shot').files[0];if(sf)try{shot=await shrinkShot(sf)}catch(e){return toast('স্ক্রিনশট পড়া যায়নি, অন্য ছবি দিন।')}
  $('go').disabled=true;
- try{await db.collection('orders').add({uid,n,p,a,note:$('note').value.trim(),s:0,t:t.total,sub:t.sub,del:t.del,adv:t.adv,pm:pm.value,tx,items:t.it.map(x=>`${x.f.name} × ${x.q}`).join(', '),at:firebase.firestore.FieldValue.serverTimestamp()});
-  cart={};save();badge();['tx','note'].forEach(i=>$(i).value='');pm.checked=false;toast('অর্ডার পাঠানো হয়েছে। অবস্থা এখানে দেখুন।');view('ord');drawHome()}
+ try{await db.collection('orders').add({uid,n,p,a,note:$('note').value.trim(),st:'verify',pay:'pending',shot,t:t.total,sub:t.sub,del:t.del,adv:t.adv,pm:pm.value,tx,items:t.it.map(x=>`${x.f.name} × ${x.q}`).join(', '),at:firebase.firestore.FieldValue.serverTimestamp()});
+  cart={};save();badge();['tx','note','shot'].forEach(i=>$(i).value='');pm.checked=false;toast('অর্ডার পাঠানো হয়েছে। অবস্থা এখানে দেখুন।');view('ord');drawHome()}
  catch(e){toast('অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন।')}
  $('go').disabled=false};
 drawHome();badge();
