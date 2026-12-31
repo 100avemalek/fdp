@@ -2,6 +2,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FDP অ্যাডমিন</title><meta name="robots" content="noindex">
 <meta name="theme-color" content="#D41468">
+<link rel="manifest" href="admin-manifest.json">
+<link rel="icon" href="icon-192%20(1).png">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--p:#D41468;--bg:#FFF5F8;--card:#fff;--ink:#24131D;--line:#EBD5DE}
@@ -95,6 +97,7 @@ auth.onAuthStateChanged(u=>{
  subs.push(db.collection('foods').onSnapshot(s=>{F=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name),'bn'));drawF();seedBox()},()=>{}));
 });
 $('lg').onclick=()=>auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).then(()=>{$('pw').value='';say('lm','')}).catch(()=>say('lm','ইমেইল বা পাসওয়ার্ড ঠিক নেই, অথবা সংযোগ হয়নি।'));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('out').onclick=()=>auth.signOut();$('ov').onclick=()=>{$('ov').hidden=true;$('ov').innerHTML=''};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['ord','set','cat','food'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t)});
 

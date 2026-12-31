@@ -1,0 +1,25 @@
+{
+ "id": "/fdp/admin.html",
+ "name": "FDP অ্যাডমিন",
+ "short_name": "FDP Admin",
+ "start_url": "/fdp/admin.html",
+ "scope": "/fdp/",
+ "display": "standalone",
+ "background_color": "#D41468",
+ "theme_color": "#D41468",
+ "lang": "bn",
+ "icons": [
+  {
+   "src": "icon-192%20(1).png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512%20(1).png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
